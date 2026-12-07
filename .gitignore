@@ -1,0 +1,17 @@
+# Virtual environments
+venv/
+
+# Secrets
+.env
+
+# Python cache and test cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Personal files that must never be public
+private/
+
+# Operating system files
+.DS_Store
+Thumbs.db
