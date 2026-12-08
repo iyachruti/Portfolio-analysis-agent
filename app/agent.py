@@ -21,7 +21,7 @@ from typing import Any, Literal
 
 from pydantic import ValidationError
 
-from app.config import MAX_REPORT_ATTEMPTS, MAX_TOOL_CALLS, MAX_TURNS, PROMPTS_DIR
+from app.config import MAX_CUT_OFF_REPLIES, MAX_REPORT_ATTEMPTS, MAX_TOOL_CALLS, MAX_TURNS, PROMPTS_DIR
 from app.llm import LLM
 from app.models import Profile
 from app.report import SUBMIT_REPORT_TOOL, Report
@@ -32,6 +32,10 @@ from app.verifier import Verification, verify_report
 SUBMIT = SUBMIT_REPORT_TOOL["name"]
 NUDGE = "You must finish by calling submit_report."
 BUDGET_REACHED = "Tool budget reached. Call submit_report now with what you have."
+CUT_OFF = (
+    "Your reply was cut off because it was too long, so nothing in it was run. "
+    "Send it again, shorter: respect the length limits of submit_report."
+)
 
 
 @dataclass
@@ -44,6 +48,8 @@ class AgentRun:
     messages: list[dict[str, Any]] = field(default_factory=list)
     tool_calls: int = 0
     report_attempts: int = 0
+    cut_off_replies: int = 0
+    stop_reasons: list[str] = field(default_factory=list)
     input_tokens: int = 0
     output_tokens: int = 0
 
@@ -113,7 +119,22 @@ def run_analyst(
         run.output_tokens += response.output_tokens
         run.messages.append({"role": "assistant", "content": response.content})
 
+        run.stop_reasons.append(response.stop_reason)
         calls = [block for block in response.content if block["type"] == "tool_use"]
+
+        # A reply cut off by MAX_TOKENS may hold an incomplete tool call: run nothing.
+        if response.stop_reason == "max_tokens":
+            run.cut_off_replies += 1
+            if run.cut_off_replies > MAX_CUT_OFF_REPLIES:
+                return run.finish("failed", "The model's replies were cut off by MAX_TOKENS too many times.")
+            if calls:  # the API needs a result for every tool call, even unrun ones
+                run.messages.append({"role": "user", "content": [
+                    _tool_result(c["id"], {"error": CUT_OFF}, is_error=True) for c in calls
+                ]})
+            else:
+                run.messages.append({"role": "user", "content": CUT_OFF})
+            continue
+
         if not calls:
             if nudged:
                 return run.finish("failed", "The model stopped without submitting a report.")

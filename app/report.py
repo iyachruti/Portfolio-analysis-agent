@@ -52,7 +52,8 @@ SUBMIT_REPORT_TOOL = {
     "name": "submit_report",
     "description": (
         "Deliver the final review. This is the only way to finish. Call it once you have the facts you need. "
-        "Every finding must cite the tool call IDs its facts come from."
+        "Every finding must cite the tool call IDs its facts come from. Keep it short: at most 5 items per list, "
+        "each item one or two sentences. Fill every field; use an empty list when a section has nothing."
     ),
     "input_schema": {
         "type": "object",

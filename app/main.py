@@ -28,6 +28,8 @@ def save_run(run: AgentRun, investor: str) -> str:
         "reason": run.reason,
         "tool_calls": run.tool_calls,
         "report_attempts": run.report_attempts,
+        "cut_off_replies": run.cut_off_replies,
+        "stop_reasons": run.stop_reasons,
         "input_tokens": run.input_tokens,
         "output_tokens": run.output_tokens,
         "tool_results": [r.to_dict() for r in run.ctx.results],
