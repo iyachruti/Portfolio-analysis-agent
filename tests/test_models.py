@@ -54,7 +54,7 @@ def test_unknown_is_not_zero():
 
 def test_fees_cannot_be_left_out():
     with pytest.raises(ValidationError):
-        Fees(per_trade=0, yearly_account_pct=0)
+        Fees(per_trade=0, yearly_account_pct=0)  # type: ignore  # missing on purpose
 
 
 def test_invalid_choice_rejected():

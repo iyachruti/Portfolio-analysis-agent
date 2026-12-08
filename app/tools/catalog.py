@@ -189,7 +189,7 @@ def portfolio_risk(ctx: ToolContext) -> ToolOutput:
         sector = SECTORS.get(ticker, "Unknown")
         sector_weights[sector] = sector_weights.get(sector, 0) + weight
 
-    largest = max(weights, key=weights.get)
+    largest = max(weights, key=lambda ticker: weights[ticker])
     output = ToolOutput(
         data={
             "volatility_pct": weighted(0),
