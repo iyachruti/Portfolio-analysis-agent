@@ -44,6 +44,8 @@ Three profiles in `data/investors/` test different behaviours:
 | B | 41, EUR, 14-year horizon | Contradictory risk answers, a planned withdrawal mentioned only in free text, 50% in his employer's stock, a 6.5% consumer loan, a recent listing with little history, a prompt injection attempt |
 | C | 63, JPY, 5-year horizon, cautious | A conservative investor with volatile stocks, a dividend preference with non-dividend stocks, a large withdrawal in 17 months |
 
+## Project structure
+
 ```
 app/
   models.py       Validated onboarding answers (Pydantic)
