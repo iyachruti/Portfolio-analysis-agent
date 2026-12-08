@@ -39,7 +39,7 @@ def report(sources=("T1",), **changes) -> dict:
         "threats": [],
         "contradictions": [],
         "data_gaps": [],
-        "decisions_for_investor": ["Do you accept 65% in one sector?"],
+        "decisions_for_investor": ["Do you accept this level of concentration?"],
         "assumptions": ["Target of 1,000,000 taken directly from the goal."],
         "input_warnings": [],
     }

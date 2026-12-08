@@ -4,11 +4,14 @@ One run:
 1. Send the system prompt, the investor's answers and the tool list.
 2. If the model asks for tools, run them (within budget) and send the results back.
 3. Repeat until the model calls submit_report with a valid report, or a limit is hit.
+4. Check the report with the verifier; a failed check is sent back once.
 
 Guardrails in this file:
 - Budgets: MAX_TOOL_CALLS data tools and MAX_TURNS model replies per run.
 - The report is validated; an invalid one is sent back once with the error.
-- Every cited call ID must exist.
+- Every cited call ID must exist and point to a successful tool call.
+- The verifier checks numbers and wording; a report that still fails after
+  the correction is kept but marked "unverified".
 - The investor's free text is cleaned and wrapped in tags as untrusted data.
 """
 import json
@@ -24,6 +27,7 @@ from app.models import Profile
 from app.report import SUBMIT_REPORT_TOOL, Report
 from app.tools.base import Tool, ToolContext, run_tool, tool_definitions
 from app.tools.catalog import TOOLS
+from app.verifier import Verification, verify_report
 
 SUBMIT = SUBMIT_REPORT_TOOL["name"]
 NUDGE = "You must finish by calling submit_report."
@@ -33,16 +37,17 @@ BUDGET_REACHED = "Tool budget reached. Call submit_report now with what you have
 @dataclass
 class AgentRun:
     ctx: ToolContext
-    status: Literal["running", "completed", "failed"] = "running"
+    status: Literal["running", "completed", "unverified", "failed"] = "running"
     reason: str = ""
     report: Report | None = None
+    verification: Verification | None = None
     messages: list[dict[str, Any]] = field(default_factory=list)
     tool_calls: int = 0
     report_attempts: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
 
-    def finish(self, status: Literal["completed", "failed"], reason: str) -> "AgentRun":
+    def finish(self, status: Literal["completed", "unverified", "failed"], reason: str) -> "AgentRun":
         self.status, self.reason = status, reason
         return self
 
@@ -120,13 +125,20 @@ def run_analyst(
         for call in calls:
             if call["name"] == SUBMIT:
                 run.report_attempts += 1
+                last_attempt = run.report_attempts >= MAX_REPORT_ATTEMPTS
                 report, error = check_report(call["input"], run.ctx)
-                if report is not None:
-                    run.report = report
-                    return run.finish("completed", "Report submitted.")
-                if run.report_attempts >= MAX_REPORT_ATTEMPTS:
-                    return run.finish("failed", error)
-                results.append(_tool_result(call["id"], {"error": error}, is_error=True))
+                if report is None:
+                    if last_attempt:
+                        return run.finish("failed", error)
+                    results.append(_tool_result(call["id"], {"error": error}, is_error=True))
+                    continue
+                run.report = report
+                run.verification = verify_report(report, run.ctx)
+                if run.verification.passed:
+                    return run.finish("completed", "Report submitted and verified.")
+                if last_attempt:
+                    return run.finish("unverified", f"{len(run.verification.issues)} verification issue(s) remain.")
+                results.append(_tool_result(call["id"], {"error": run.verification.message()}, is_error=True))
             elif run.tool_calls >= max_tool_calls:
                 results.append(_tool_result(call["id"], {"error": BUDGET_REACHED}, is_error=True))
             else:

@@ -32,6 +32,7 @@ def save_run(run: AgentRun, investor: str) -> str:
         "output_tokens": run.output_tokens,
         "tool_results": [r.to_dict() for r in run.ctx.results],
         "report": run.report.model_dump() if run.report else None,
+        "verification_issues": [asdict(i) for i in run.verification.issues] if run.verification else None,
         "messages": run.messages,
     }
     path.write_text(json.dumps(log, indent=2, default=str), encoding="utf-8")
@@ -46,6 +47,11 @@ def main() -> None:
     run = run_analyst(load_investor(args.investor), AnthropicLLM())
     log_path = save_run(run, args.investor)
 
+    if run.status == "unverified" and run.verification:
+        print("WARNING: this report failed verification. Do not rely on it.")
+        for issue in run.verification.issues:
+            print(f"  - {issue.where}: {issue.problem}")
+        print()
     print(render_report(run.report) if run.report else f"Run failed: {run.reason}")
     print(f"\n[{run.status}] {run.tool_calls} tool calls, "
           f"{run.input_tokens} input and {run.output_tokens} output tokens. Log: {log_path}")
