@@ -1,0 +1,27 @@
+{
+  "age": 63,
+  "currency": "JPY",
+  "goal": "Top up my pension by 100,000 yen a month without touching the capital if possible.",
+  "horizon_years": 5,
+  "portfolio_value": 30000000,
+  "monthly_contribution": 0,
+  "contribution_growth_pct": 0,
+  "withdrawals": [{"amount": 5000000, "when": "2028-06-01"}],
+  "other_investments": [
+    {"label": "Savings account", "value": 10000000},
+    {"label": "Pension", "value": "unknown"}
+  ],
+  "liabilities": [],
+  "max_drawdown_pct": 10,
+  "fall_reaction": "sell_some",
+  "recovery_time": "6_to_12_months",
+  "uncertainty_comfort": "disagree",
+  "payout": "dividends",
+  "fees": {"per_trade": 1000, "yearly_account_pct": 0.1, "conversion_pct": 0.5},
+  "portfolio": [
+    {"ticker": "NVDA", "weight_pct": 40},
+    {"ticker": "TSLA", "weight_pct": 30},
+    {"ticker": "AAPL", "weight_pct": 30}
+  ],
+  "other_info": "My son set up this portfolio for me. I just want something simple that doesn't keep me up at night."
+}

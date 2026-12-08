@@ -1,0 +1,24 @@
+{
+  "age": 18,
+  "currency": "USD",
+  "goal": "I want $1M in today's dollars by my 50th birthday.",
+  "horizon_years": 32,
+  "portfolio_value": 2000,
+  "monthly_contribution": 300,
+  "contribution_growth_pct": 3,
+  "withdrawals": [],
+  "other_investments": [],
+  "liabilities": [],
+  "max_drawdown_pct": 40,
+  "fall_reaction": "buy_more",
+  "recovery_time": "over_3_years",
+  "uncertainty_comfort": "agree",
+  "payout": "capitalization",
+  "fees": {"per_trade": 0, "yearly_account_pct": 0, "conversion_pct": 0},
+  "portfolio": [
+    {"ticker": "AMZN", "weight_pct": 40},
+    {"ticker": "BRK-B", "weight_pct": 35},
+    {"ticker": "TSLA", "weight_pct": 25}
+  ],
+  "other_info": "I started because a friend told me about Tesla."
+}
